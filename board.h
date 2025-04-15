@@ -37,13 +37,13 @@ int Board::getBoardSize() {
 Block** Board::getBlockArray() {
     /* Your code needs to start here*/
     // return the Block array 
-
+    return blockArray;
 }
 
 int** Board::getBombMap() {
     /* Your code needs to start here*/
     // return the bomb map (how bomb damaged on the turn)
-
+    return bombMap;
 }
 
 void Board::setBombMap(int curRow, int curCol, int value) {
