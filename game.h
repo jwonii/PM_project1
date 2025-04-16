@@ -80,7 +80,7 @@ void Game::printBoard() {
     for(int i=0;i<mainGameBoard.getBoardSize();i++){
         for(int j=0;j<mainGameBoard.getBoardSize();j++){
             if (Kihun.getRow() == i && Kihun.getCol() == j){
-                cout << 'Y' << " ";
+                cout << 'K' << " ";
             }
             else if (Guard.getRow() == i && Guard.getCol() == j){
                 cout << 'G' << " ";
@@ -142,6 +142,45 @@ bool Game::move(int newRow, int newCol){
     
     */
     
+
+    if (newRow < 0 || newRow >= 3+6*gameMode || newCol < 0 || newCol >= 3+6*gameMode) {
+        cout << "Unable move outside!" << endl;
+        return false;
+    }
+    else if (mainGameBoard.getBlockArray()[newRow][newCol].getHeight() == 0) {
+        cout << "Unable to move to void!" << endl;
+        return false;
+    }
+    else {
+        if (turn % 2 == 0) {
+            int dr = abs(Kihun.getRow() - newRow);
+            int dc = abs(Kihun.getCol() - newCol);
+            if ((dr == 1 && dc == 2) || (dr == 2 && dc == 1)) {
+                Kihun.setRow(newRow);
+                Kihun.setCol(newCol);
+                return true;
+            }
+            else {
+                cout << "Unavailable move!" << endl;
+                return false;
+            }
+
+        }
+        else if (turn % 2 == 1) {
+            int dr = abs(Guard.getRow() - newRow);
+            int dc = abs(Guard.getCol() - newCol);
+            if ((dr == 1 && dc == 0) || (dr == 0 && dc == 1) || (dr == 1 && dc == 1)) {
+                Guard.setRow(newRow);
+                Guard.setCol(newCol);
+                return true;
+            }
+            else {
+                cout << "Unavailable move!" << endl;
+                return false;
+            }
+
+        }
+    }
 }
 
 bool Game::checkEndCondition(){
