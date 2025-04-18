@@ -1,5 +1,7 @@
 #include <cstdio>
 #include <iostream>
+#include <vector>
+#include <utility>
 
 #include "player.h"
 #include "board.h"
@@ -7,6 +9,8 @@
 using std::endl;
 using std::cin;
 using std::cout;
+using std::vector;
+using std::pair;
 
 class Game {
 public:
@@ -17,6 +21,9 @@ public:
     bool move(int newRow, int newCol);
     void bomb(int bombType, int depth);
     bool checkEndCondition();
+
+    bool canKihunMove();
+    bool canGuardMove();
 
     // Mutators (setters)
     void setTurn(int nextTurn);
@@ -155,7 +162,7 @@ bool Game::move(int newRow, int newCol){
         if (turn % 2 == 0) {
             int dr = abs(Kihun.getRow() - newRow);
             int dc = abs(Kihun.getCol() - newCol);
-            if ((dr == 1 && dc == 2) || (dr == 2 && dc == 1)) {
+            if (((dr == 1 && dc == 2) || (dr == 2 && dc == 1)) && (newRow != Guard.getRow() || newCol != Guard.getCol())) {
                 Kihun.setRow(newRow);
                 Kihun.setCol(newCol);
                 return true;
@@ -169,7 +176,7 @@ bool Game::move(int newRow, int newCol){
         else if (turn % 2 == 1) {
             int dr = abs(Guard.getRow() - newRow);
             int dc = abs(Guard.getCol() - newCol);
-            if ((dr == 1 && dc == 0) || (dr == 0 && dc == 1) || (dr == 1 && dc == 1)) {
+            if (((dr == 1 && dc == 0) || (dr == 0 && dc == 1) || (dr == 1 && dc == 1)) && (newRow != Kihun.getRow() || newCol != Kihun.getCol())) {
                 Guard.setRow(newRow);
                 Guard.setCol(newCol);
                 return true;
@@ -181,6 +188,40 @@ bool Game::move(int newRow, int newCol){
 
         }
     }
+}
+
+bool Game::canKihunMove() {
+    vector<pair<int, int>> kmoves = {
+        {-2, -1}, {-2, 1}, {-1, -2}, {-1, 2}, {1, -2}, {1, 2}, {2, -1}, {2, 1}
+    };
+    int kcurrow = Kihun.getRow(), kcurcol = Kihun.getCol();
+    int gcurrow = Guard.getRow(), gcurcol = Guard.getCol();
+    for (auto [i, j] : kmoves) {
+        if (kcurrow + i < 0 || kcurcol + j < 0 || kcurrow + i >= 3+6*gameMode || kcurcol + j >= 3+6*gameMode || mainGameBoard.getBlockArray()[kcurrow + i][kcurcol + j].getHeight() == 0 || (kcurrow + i == gcurrow && kcurcol + j == gcurcol)) {
+            continue;
+        }
+        else {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Game::canGuardMove() {
+    vector<pair<int, int>> gmoves = {
+        {-1, -1}, {-1, 1}, {1, -1}, {1, 1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}  
+    };
+    int kcurrow = Kihun.getRow(), kcurcol = Kihun.getCol();
+    int gcurrow = Guard.getRow(), gcurcol = Guard.getCol();
+    for (auto [i, j] : gmoves) {
+        if (gcurrow + i < 0 || gcurcol + j < 0 || gcurrow + i >= 3+6*gameMode || gcurcol + j >= 3+6*gameMode || mainGameBoard.getBlockArray()[gcurrow + i][gcurcol + j].getHeight() == 0 || (gcurrow + i == kcurrow && gcurcol + j == gcurcol)) {
+            continue;
+        }
+        else {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool Game::checkEndCondition(){
@@ -200,7 +241,47 @@ bool Game::checkEndCondition(){
     0: Kihun win
     1: Guard win
     */
-
+    if (turn >= 20) {
+        if (Kihun.getScore() > Guard.getScore()) winner = 0;
+        else if (Kihun.getScore() < Guard.getScore()) winner = 1;
+        else winner = -1;
+        return true;
+    }
+    else {
+        int kcurrow = Kihun.getRow(), kcurcol = Kihun.getCol();
+        int gcurrow = Guard.getRow(), gcurcol = Guard.getCol();
+        int kheight = mainGameBoard.getBlockArray()[kcurrow][kcurcol].getHeight();
+        int gheight = mainGameBoard.getBlockArray()[gcurrow][gcurcol].getHeight();
+        if (kheight == 0 && gheight != 0) {
+            winner = 1;
+            return true;
+        }
+        else if (kheight != 0 && gheight == 0) {
+            winner = 0;
+            return true;
+        }
+        else if (kheight == 0 && gheight == 0) {
+            if (Kihun.getScore() > Guard.getScore()) winner = 0;
+            else if (Kihun.getScore() < Guard.getScore()) winner = 1;
+            else winner = -1;
+            return true;
+        }
+        if (canKihunMove() && !canGuardMove()) {
+            winner = 0;
+            return true;
+        }
+        else if (!canKihunMove() && canGuardMove()) {
+            winner = 1;
+            return true;
+        }
+        else if (!canKihunMove() && !canGuardMove()) {
+            if (Kihun.getScore() > Guard.getScore()) winner = 0;
+            else if (Kihun.getScore() < Guard.getScore()) winner = 1;
+            else winner = -1;
+            return true;
+        }
+        return false;
+    }    
 }
 
 void Game::bomb(int bombType, int depth){
@@ -241,7 +322,7 @@ void Game::printBombMap(){
 
         for(int j=0;j<curBoardSize; j++){
             if (Kihun.getRow() == i && Kihun.getCol() == j){
-                cout << 'Y' << " ";
+                cout << 'G' << " ";
             }
             else if (Guard.getRow() == i && Guard.getCol() == j){
                 cout << 'G' << " ";
