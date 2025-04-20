@@ -11,6 +11,7 @@ using std::cin;
 using std::cout;
 using std::vector;
 using std::pair;
+using std::max;
 
 class Game {
 public:
@@ -197,7 +198,7 @@ bool Game::canKihunMove() {
     int kcurrow = Kihun.getRow(), kcurcol = Kihun.getCol();
     int gcurrow = Guard.getRow(), gcurcol = Guard.getCol();
     for (auto [i, j] : kmoves) {
-        if (kcurrow + i < 0 || kcurcol + j < 0 || kcurrow + i >= 3+6*gameMode || kcurcol + j >= 3+6*gameMode || mainGameBoard.getBlockArray()[kcurrow + i][kcurcol + j].getHeight() == 0 || (kcurrow + i == gcurrow && kcurcol + j == gcurcol)) {
+        if (kcurrow + i < 0 || kcurcol + j < 0 || kcurrow + i >= getBoard().getBoardSize() || kcurcol + j >= getBoard().getBoardSize() || mainGameBoard.getBlockArray()[kcurrow + i][kcurcol + j].getHeight() == 0 || (kcurrow + i == gcurrow && kcurcol + j == gcurcol)) {
             continue;
         }
         else {
@@ -214,7 +215,7 @@ bool Game::canGuardMove() {
     int kcurrow = Kihun.getRow(), kcurcol = Kihun.getCol();
     int gcurrow = Guard.getRow(), gcurcol = Guard.getCol();
     for (auto [i, j] : gmoves) {
-        if (gcurrow + i < 0 || gcurcol + j < 0 || gcurrow + i >= 3+6*gameMode || gcurcol + j >= 3+6*gameMode || mainGameBoard.getBlockArray()[gcurrow + i][gcurcol + j].getHeight() == 0 || (gcurrow + i == kcurrow && gcurcol + j == gcurcol)) {
+        if (gcurrow + i < 0 || gcurcol + j < 0 || gcurrow + i >= getBoard().getBoardSize() || gcurcol + j >= getBoard().getBoardSize() || mainGameBoard.getBlockArray()[gcurrow + i][gcurcol + j].getHeight() == 0 || (gcurrow + i == kcurrow && gcurcol + j == gcurcol)) {
             continue;
         }
         else {
@@ -302,7 +303,58 @@ void Game::bomb(int bombType, int depth){
     (It will be regarded as passing the turn)
     Don't forget to reset the bombMap to 0
     */
+    int kcurrow = Kihun.getRow(), kcurcol = Kihun.getCol();
+    int gcurrow = Guard.getRow(), gcurcol = Guard.getCol();
+    switch (bombType)
+    {
+    case 0:
+        if (turn % 2 == 0) {
+            for (int i = -(depth -1); i < depth; i++) {
+                for (int j = -(depth -1); j < depth; j++) {
+                    mainGameBoard.setBombMap(kcurrow + i, kcurcol + j, max(0,depth));
+                }
+            }
+            for (int i = 0; i < getBoard().getBoardSize(); i++) {
+                for (int j = 0; j < getBoard().getBoardSize(); j++) {
+                    int tempMain;
+                    int tempBomb;
+                    tempBomb = mainGameBoard.getBombMap()[i][j];
+                    tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
+                    mainGameBoard.setBlockArray(i, j, max(0,tempMain - tempBomb));
+                    Kihun.setScore(Kihun.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
+                    mainGameBoard.setBombMap(i, j, 0);
+                }
+            }
+        }
+        else {
+            for (int i = -(depth -1); i < depth; i++) {
+                for (int j = -(depth -1); j < depth; j++) {
+                    mainGameBoard.setBombMap(gcurrow + i, gcurcol + j, max(0,depth));
+                }
+            }
+            for (int i = 0; i < getBoard().getBoardSize(); i++) {
+                for (int j = 0; j < getBoard().getBoardSize(); j++) {
+                    int tempMain;
+                    int tempBomb;
+                    tempBomb = mainGameBoard.getBombMap()[i][j];
+                    tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
+                    mainGameBoard.setBlockArray(i, j, max(0,tempMain - tempBomb));
+                    Guard.setScore(Guard.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
+                    mainGameBoard.setBombMap(i, j, 0);
+                }
+            }
+        }
+        break;
+    case 1:
 
+        break;
+    case 2:
+
+        break;
+    case 3:
+
+        break;
+    }
 }
 
 void Game::printBombMap(){
