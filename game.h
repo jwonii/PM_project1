@@ -293,29 +293,32 @@ bool Game::checkEndCondition(){
 }
 
 void Game::bomb1(int row, int col, int depth) {
+    if (depth == 0) return;
     if (depth == 1) {
-        if (mainGameBoard.getBombMap()[row][col] == 0) {
-            mainGameBoard.setBombMap(row, col, max(0,depth));
-            int tempBomb = mainGameBoard.getBombMap()[row][col];
-            int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
-            mainGameBoard.setBlockArray(row, col, max(0, tempMain - tempBomb));
-            if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + min(tempBomb, tempMain));
-            else Guard.setScore(Guard.getScore() + min(tempBomb, tempMain));
-        }
+        if (row >= 0 && row < getBoard().getBoardSize() && col >= 0 && col < getBoard().getBoardSize()) {
+            if (mainGameBoard.getBombMap()[row][col] == 0) {
+                mainGameBoard.setBombMap(row, col, max(0,depth));
+                int tempBomb = mainGameBoard.getBombMap()[row][col];
+                int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
+                mainGameBoard.setBlockArray(row, col, max(0, tempMain - tempBomb));
+                if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + min(tempBomb, tempMain));
+                else Guard.setScore(Guard.getScore() + min(tempBomb, tempMain));
+            }
+        }    
     }
     else {
         for (int i = row - depth + 1; i < row + depth; i++) {
             for (int j = col - depth + 1; j < col + depth; j++) {
-                if (i >= 0 && i < getBoard().getBoardSize() && j >= 0 && j < getBoard().getBoardSize()) {
-                    if (mainGameBoard.getBombMap()[i][j] == 0) {
-                        mainGameBoard.setBombMap(i, j, max(0,depth));
-                        int tempBomb = mainGameBoard.getBombMap()[i][j];
-                        int tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
-                        mainGameBoard.setBlockArray(i, j, max(0,tempMain - tempBomb));
-                        if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
-                        else Guard.setScore(Guard.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
-                    }
+                if (i < 0 || i >= getBoard().getBoardSize() || j < 0 || j >= getBoard().getBoardSize()) continue;
+                if (mainGameBoard.getBombMap()[i][j] == 0) {
+                    mainGameBoard.setBombMap(i, j, max(0,depth));
+                    int tempBomb = mainGameBoard.getBombMap()[i][j];
+                    int tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
+                    mainGameBoard.setBlockArray(i, j, max(0,tempMain - tempBomb));
+                    if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
+                    else Guard.setScore(Guard.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
                 }
+                
             }
         }
         bomb1(row - 2*(depth-1), col, depth - 1);
@@ -326,35 +329,27 @@ void Game::bomb1(int row, int col, int depth) {
 }
 
 void Game::bomb2(int row, int col, int depth) {
-    if (depth == 1) {
+    if (depth == 0) return;
+    if (row >= 0 && row < getBoard().getBoardSize() && col >= 0 && col < getBoard().getBoardSize()) {
         if (mainGameBoard.getBombMap()[row][col] == 0) {
-            mainGameBoard.setBombMap(row, col, max(0,depth));
+            mainGameBoard.setBombMap(row, col, max(0, depth));
             int tempBomb = mainGameBoard.getBombMap()[row][col];
             int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
-            mainGameBoard.setBlockArray(row, col, max(0,tempMain - tempBomb));
-            if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + min(tempMain, tempBomb));
-            else Guard.setScore(Guard.getScore() + min(tempMain, tempBomb));
+            mainGameBoard.setBlockArray(row, col, max(0, tempMain - tempBomb));
+            if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + tempMain - mainGameBoard.getBlockArray()[row][col].getHeight());
+            else Guard.setScore(Guard.getScore() + tempMain - mainGameBoard.getBlockArray()[row][col].getHeight());
         }
     }
-    else {
-        if (row >= 0 && row < getBoard().getBoardSize() && col >= 0 && col < getBoard().getBoardSize()) {
-            if (mainGameBoard.getBombMap()[row][col] == 0) {
-                mainGameBoard.setBombMap(row, col, max(0, depth));
-                int tempBomb = mainGameBoard.getBombMap()[row][col];
-                int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
-                mainGameBoard.setBlockArray(row, col, max(0, tempMain - tempBomb));
-                if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + tempMain - mainGameBoard.getBlockArray()[row][col].getHeight());
-                else Guard.setScore(Guard.getScore() + tempMain - mainGameBoard.getBlockArray()[row][col].getHeight());
-            }
-        }
-        bomb2(row + pow(3,depth-2), col + pow(3,depth-2), depth - 1);
-        bomb2(row + pow(3,depth-2), col - pow(3,depth-2), depth - 1);
-        bomb2(row - pow(3,depth-2), col + pow(3,depth-2), depth - 1);
-        bomb2(row - pow(3,depth-2), col - pow(3,depth-2), depth - 1);
-    }
+    int step = (int)pow(3, depth - 2);
+    bomb2(row + step, col + step, depth - 1);
+    bomb2(row + step, col - step, depth - 1);
+    bomb2(row - step, col + step, depth - 1);
+    bomb2(row - step, col - step, depth - 1);
+
 }
 
 void Game::bomb3(int row, int col, int depth) {
+    if (depth == 0) return;
     if (depth == 1) {
         vector<pair<int, int>> cross {
             {row-1, col+0}, {row+1, col+0}, {row+0, col-1}, {row+0, col+1}
@@ -409,6 +404,7 @@ void Game::bomb(int bombType, int depth){
             }
         }    
         if (turn % 2 == 0) {
+            if (depth == 0) return;
             for (int i = -(depth -1); i < depth; i++) {
                 for (int j = -(depth -1); j < depth; j++) {
                     if (kcurrow + i >= 0 && kcurrow + i < getBoard().getBoardSize() && kcurcol + j >= 0 && kcurcol + j < getBoard().getBoardSize()) {
@@ -428,6 +424,7 @@ void Game::bomb(int bombType, int depth){
             }
         }
         else {
+            if (depth == 0) return;
             for (int i = -(depth -1); i < depth; i++) {
                 for (int j = -(depth -1); j < depth; j++) {
                     if (gcurrow + i >= 0 && gcurrow + i < getBoard().getBoardSize() && gcurcol + j >= 0 && gcurcol + j < getBoard().getBoardSize()) {
