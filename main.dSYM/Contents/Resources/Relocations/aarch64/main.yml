@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/j_won_ii/Desktop/2025_project1_skeleton/main'
+relocations:     []
+...

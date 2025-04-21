@@ -6,7 +6,7 @@ public:
     Board() { };
     Board(int boardSize);
 
-    ~Board() {}
+    ~Board();
 
     // Accessors
     int getBoardSize();

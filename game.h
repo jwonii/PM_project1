@@ -158,7 +158,7 @@ bool Game::move(int newRow, int newCol){
     */
     
 
-    if (newRow < 0 || newRow >= 3+6*gameMode || newCol < 0 || newCol >= 3+6*gameMode) {
+    if (newRow < 0 || newRow >= getBoard().getBoardSize() || newCol < 0 || newCol >= getBoard().getBoardSize()) {
         cout << "Unable move outside!" << endl;
         return false;
     }
@@ -181,7 +181,7 @@ bool Game::move(int newRow, int newCol){
             }
 
         }
-        else if (turn % 2 == 1) {
+        else {
             int dr = abs(Guard.getRow() - newRow);
             int dc = abs(Guard.getCol() - newCol);
             if (((dr == 1 && dc == 0) || (dr == 0 && dc == 1) || (dr == 1 && dc == 1)) && (newRow != Kihun.getRow() || newCol != Kihun.getCol())) {
@@ -222,7 +222,7 @@ bool Game::canGuardMove() {
     int kcurrow = Kihun.getRow(), kcurcol = Kihun.getCol();
     int gcurrow = Guard.getRow(), gcurcol = Guard.getCol();
     for (auto [i, j] : gmoves) {
-        if (gcurrow + i < 0 || gcurcol + j < 0 || gcurrow + i >= getBoard().getBoardSize() || gcurcol + j >= getBoard().getBoardSize() || mainGameBoard.getBlockArray()[gcurrow + i][gcurcol + j].getHeight() == 0 || (gcurrow + i == kcurrow && gcurcol + j == gcurcol)) {
+        if (gcurrow + i < 0 || gcurcol + j < 0 || gcurrow + i >= getBoard().getBoardSize() || gcurcol + j >= getBoard().getBoardSize() || mainGameBoard.getBlockArray()[gcurrow + i][gcurcol + j].getHeight() == 0 || (gcurrow + i == kcurrow && gcurcol + j == kcurcol)) {
             continue;
         }
         else {
@@ -373,7 +373,10 @@ void Game::bomb3(int row, int col, int depth) {
         }
     }
     else {
-        
+        bomb3(row-pow(3, depth -1), col, depth -1);
+        bomb3(row+pow(3, depth -1), col, depth -1);
+        bomb3(row, col-pow(3, depth -1), depth -1);
+        bomb3(row, col+pow(3, depth -1), depth -1);
     }
 }
 
