@@ -12,6 +12,7 @@ using std::cout;
 using std::vector;
 using std::pair;
 using std::max;
+using std::min;
 
 class Game {
 public:
@@ -295,9 +296,9 @@ void Game::bomb1(int row, int col, int depth) {
             mainGameBoard.setBombMap(row, col, max(0,depth));
             int tempBomb = mainGameBoard.getBombMap()[row][col];
             int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
-            mainGameBoard.setBlockArray(row, col, tempMain - tempBomb);
-            if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + 1);
-            else Guard.setScore(Guard.getScore() + 1);
+            mainGameBoard.setBlockArray(row, col, max(0, tempMain - tempBomb));
+            if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + min(tempBomb, tempMain));
+            else Guard.setScore(Guard.getScore() + min(tempBomb, tempMain));
         }
     }
     else {
@@ -315,10 +316,37 @@ void Game::bomb1(int row, int col, int depth) {
                 }
             }
         }
-        bomb1(row - 2*(depth-1), col, depth - 1);
-        bomb1(row + 2*(depth-1), col, depth - 1);
-        bomb1(row, col - 2*(depth-1), depth - 1);
-        bomb1(row, col + 2*(depth-1), depth - 1);
+        bomb1(row - 2*(depth-1), col, --depth);
+        bomb1(row + 2*(depth-1), col, --depth);
+        bomb1(row, col - 2*(depth-1), --depth);
+        bomb1(row, col + 2*(depth-1), --depth);
+    }
+}
+
+void Game::bomb2(int row, int col, int depth) {
+    if (depth == 1) {
+        if (mainGameBoard.getBombMap()[row][col] == 0) {
+            mainGameBoard.setBombMap(row, col, max(0,depth));
+            int tempBomb = mainGameBoard.getBombMap()[row][col];
+            int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
+            mainGameBoard.setBlockArray(row, col, max(0,tempMain - tempBomb));
+            if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + min(tempMain, tempBomb));
+            else Guard.setScore(Guard.getScore() + min(tempMain, tempBomb));
+        }
+    }
+    else {
+        if (mainGameBoard.getBombMap()[row][col] == 0) {
+            mainGameBoard.setBombMap(row, col, max(0, depth));
+            int tempBomb = mainGameBoard.getBombMap()[row][col];
+            int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
+            mainGameBoard.setBlockArray(row, col, max(0, tempMain - tempBomb));
+            if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + tempMain - mainGameBoard.getBlockArray()[row][col].getHeight());
+            else Guard.setScore(Guard.getScore() + tempMain - mainGameBoard.getBlockArray()[row][col].getHeight());
+        }
+        bomb2(row + 2*depth -3, col + 2*depth -3, --depth);
+        bomb2(row + 2*depth -3, col - 2*depth -3, --depth);
+        bomb2(row - 2*depth -3, col + 2*depth -3, --depth);
+        bomb2(row - 2*depth -3, col - 2*depth -3, --depth);
     }
 }
 
@@ -345,6 +373,11 @@ void Game::bomb(int bombType, int depth){
     switch (bombType)
     {
     case 0:
+        for (int i = 0; i < getBoard().getBoardSize(); i++) {
+            for (int j = 0; j < getBoard().getBoardSize(); j++) {
+                mainGameBoard.setBombMap(i, j, 0);
+            }
+        }    
         if (turn % 2 == 0) {
             for (int i = -(depth -1); i < depth; i++) {
                 for (int j = -(depth -1); j < depth; j++) {
@@ -361,7 +394,6 @@ void Game::bomb(int bombType, int depth){
                     tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
                     mainGameBoard.setBlockArray(i, j, max(0,tempMain - tempBomb));
                     Kihun.setScore(Kihun.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
-                    mainGameBoard.setBombMap(i, j, 0);
                 }
             }
         }
@@ -381,17 +413,27 @@ void Game::bomb(int bombType, int depth){
                     tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
                     mainGameBoard.setBlockArray(i, j, max(0,tempMain - tempBomb));
                     Guard.setScore(Guard.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
-                    mainGameBoard.setBombMap(i, j, 0);
                 }
             }
         }
         break;
     case 1:
+        for (int i = 0; i < getBoard().getBoardSize(); i++) {
+            for (int j = 0; j < getBoard().getBoardSize(); j++) {
+                mainGameBoard.setBombMap(i, j, 0);
+            }
+        }    
         if (turn % 2 == 0) bomb1(kcurrow, kcurcol, depth);
         else bomb1(gcurrow, gcurcol, depth);
         break;
     case 2:
-
+        for (int i = 0; i < getBoard().getBoardSize(); i++) {
+            for (int j = 0; j < getBoard().getBoardSize(); j++) {
+                mainGameBoard.setBombMap(i, j, 0);
+            }
+        } 
+        if (turn % 2 == 0) bomb2(kcurrow, kcurcol, depth);
+        else bomb2(gcurrow, gcurcol, depth);
         break;
     case 3:
 
