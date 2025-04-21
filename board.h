@@ -6,7 +6,7 @@ public:
     Board() { };
     Board(int boardSize);
 
-    ~Board();
+    //~Board();
 
     // Accessors
     int getBoardSize();
@@ -22,14 +22,14 @@ private:
     int boardSize;
 };
 
-Board::~Board() {
-    for (int i = 0; i < boardSize; i++) {
-        delete[] blockArray[i];
-        delete[] bombMap[i];
-    }
-    delete[] blockArray;
-    delete[] bombMap;
-}
+// Board::~Board() {
+//     for (int i = 0; i < boardSize; i++) {
+//         delete[] blockArray[i];
+//         delete[] bombMap[i];
+//     }
+//     delete[] blockArray;
+//     delete[] bombMap;
+// }
 
 Board::Board(int boardSize) : boardSize(boardSize) {
     blockArray = new Block* [boardSize];

@@ -40,9 +40,9 @@ public:
     // Accessors (getters)
     int getTurn();
     int getWinner();
-    Board getBoard();
-    Player getKihun();
-    Player getGuard();
+    Board& getBoard();
+    Player& getKihun();
+    Player& getGuard();
 
 private:
     const int MAX_TURN = 20;
@@ -67,15 +67,15 @@ int Game::getTurn() {
     return turn;
 }
 
-Player Game::getGuard() {
+Player& Game::getGuard() {
     return Guard;
 }
 
-Player Game::getKihun() {
+Player& Game::getKihun() {
     return Kihun;
 }
 
-Board Game::getBoard() {
+Board& Game::getBoard() {
     return mainGameBoard;
 }
 
@@ -110,7 +110,7 @@ void Game::printBoard() {
 
 void Game::setTurn(int nextTurn){
     // Set the turn functions
-    if (nextTurn >= 0 && nextTurn < MAX_TURN){
+    if (nextTurn >= 0 && nextTurn <= MAX_TURN){
         turn = nextTurn;
     }
     else {
@@ -494,7 +494,7 @@ void Game::printBombMap(){
 
         for(int j=0;j<curBoardSize; j++){
             if (Kihun.getRow() == i && Kihun.getCol() == j){
-                cout << 'G' << " ";
+                cout << 'K' << " ";
             }
             else if (Guard.getRow() == i && Guard.getCol() == j){
                 cout << 'G' << " ";
