@@ -159,11 +159,9 @@ bool Game::move(int newRow, int newCol){
     
 
     if (newRow < 0 || newRow >= getBoard().getBoardSize() || newCol < 0 || newCol >= getBoard().getBoardSize()) {
-        cout << "Unable move outside!" << endl;
         return false;
     }
     else if (mainGameBoard.getBlockArray()[newRow][newCol].getHeight() == 0) {
-        cout << "Unable to move to void!" << endl;
         return false;
     }
     else {
@@ -176,7 +174,6 @@ bool Game::move(int newRow, int newCol){
                 return true;
             }
             else {
-                cout << "Unavailable move!" << endl;
                 return false;
             }
 
@@ -190,7 +187,6 @@ bool Game::move(int newRow, int newCol){
                 return true;
             }
             else {
-                cout << "Unavailable move!" << endl;
                 return false;
             }
 
