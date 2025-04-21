@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 #include <utility>
+#include <cmath>
 
 #include "player.h"
 #include "board.h"
@@ -13,6 +14,7 @@ using std::vector;
 using std::pair;
 using std::max;
 using std::min;
+using std::pow;
 
 class Game {
 public:
@@ -316,10 +318,10 @@ void Game::bomb1(int row, int col, int depth) {
                 }
             }
         }
-        bomb1(row - 2*(depth-1), col, --depth);
-        bomb1(row + 2*(depth-1), col, --depth);
-        bomb1(row, col - 2*(depth-1), --depth);
-        bomb1(row, col + 2*(depth-1), --depth);
+        bomb1(row - 2*(depth-1), col, depth - 1);
+        bomb1(row + 2*(depth-1), col, depth - 1);
+        bomb1(row, col - 2*(depth-1), depth - 1);
+        bomb1(row, col + 2*(depth-1), depth - 1);
     }
 }
 
@@ -343,11 +345,15 @@ void Game::bomb2(int row, int col, int depth) {
             if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + tempMain - mainGameBoard.getBlockArray()[row][col].getHeight());
             else Guard.setScore(Guard.getScore() + tempMain - mainGameBoard.getBlockArray()[row][col].getHeight());
         }
-        bomb2(row + 2*depth -3, col + 2*depth -3, --depth);
-        bomb2(row + 2*depth -3, col - 2*depth -3, --depth);
-        bomb2(row - 2*depth -3, col + 2*depth -3, --depth);
-        bomb2(row - 2*depth -3, col - 2*depth -3, --depth);
+        bomb2(row + pow(3,depth-2), col + pow(3,depth-2), depth - 1);
+        bomb2(row + pow(3,depth-2), col - pow(3,depth-2), depth - 1);
+        bomb2(row - pow(3,depth-2), col + pow(3,depth-2), depth - 1);
+        bomb2(row - pow(3,depth-2), col - pow(3,depth-2), depth - 1);
     }
+}
+
+void Game::bomb3(int row, int col, int depth) {
+
 }
 
 void Game::bomb(int bombType, int depth){
@@ -436,7 +442,13 @@ void Game::bomb(int bombType, int depth){
         else bomb2(gcurrow, gcurcol, depth);
         break;
     case 3:
-
+        for (int i = 0; i < getBoard().getBoardSize(); i++) {
+            for (int j = 0; j < getBoard().getBoardSize(); j++) {
+                mainGameBoard.setBombMap(i, j, 0);
+            }
+        }
+        if (turn % 2 == 0) bomb3(kcurrow, kcurcol, depth);
+        else bomb3(gcurrow, gcurcol, depth);
         break;
     }
 }
