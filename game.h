@@ -257,28 +257,38 @@ bool Game::checkEndCondition(){
         int kheight = mainGameBoard.getBlockArray()[kcurrow][kcurcol].getHeight();
         int gheight = mainGameBoard.getBlockArray()[gcurrow][gcurcol].getHeight();
         if (kheight == 0 && gheight != 0) {
+            if (canKihunMove() && !canGuardMove()) {
+                if (Kihun.getScore() > Guard.getScore()) winner = 0;
+                else if (Kihun.getScore() < Guard.getScore()) winner = 1;
+                else winner = -1;
+                return true;
+            }
+            else if (!canKihunMove() && !canGuardMove()) {
+                if (Kihun.getScore() > Guard.getScore()) winner = 0;
+                else if (Kihun.getScore() < Guard.getScore()) winner = 1;
+                else winner = -1;
+                return true;
+            }
             winner = 1;
             return true;
         }
         else if (kheight != 0 && gheight == 0) {
+            if (!canKihunMove() && canGuardMove()) {
+                if (Kihun.getScore() > Guard.getScore()) winner = 0;
+                else if (Kihun.getScore() < Guard.getScore()) winner = 1;
+                else winner = -1;
+                return true;
+            }
+            else if (!canKihunMove() && !canGuardMove()) {
+                if (Kihun.getScore() > Guard.getScore()) winner = 0;
+                else if (Kihun.getScore() < Guard.getScore()) winner = 1;
+                else winner = -1;
+                return true;
+            }
             winner = 0;
             return true;
         }
         else if (kheight == 0 && gheight == 0) {
-            if (Kihun.getScore() > Guard.getScore()) winner = 0;
-            else if (Kihun.getScore() < Guard.getScore()) winner = 1;
-            else winner = -1;
-            return true;
-        }
-        if (canKihunMove() && !canGuardMove()) {
-            winner = 0;
-            return true;
-        }
-        else if (!canKihunMove() && canGuardMove()) {
-            winner = 1;
-            return true;
-        }
-        else if (!canKihunMove() && !canGuardMove()) {
             if (Kihun.getScore() > Guard.getScore()) winner = 0;
             else if (Kihun.getScore() < Guard.getScore()) winner = 1;
             else winner = -1;
