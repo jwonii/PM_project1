@@ -292,29 +292,47 @@ void Game::bomb1(int row, int col, int depth) {
     if (depth == 0) return;
     if (depth == 1) {
         if (row >= 0 && row < getBoard().getBoardSize() && col >= 0 && col < getBoard().getBoardSize()) {
+            int before = mainGameBoard.getBlockArray()[row][col].getHeight();
             if (mainGameBoard.getBombMap()[row][col] == 0) {
                 mainGameBoard.setBombMap(row, col, max(0,depth));
                 int tempBomb = mainGameBoard.getBombMap()[row][col];
                 int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
                 mainGameBoard.setBlockArray(row, col, max(0, tempMain - tempBomb));
-                if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + min(tempBomb, tempMain));
-                else Guard.setScore(Guard.getScore() + min(tempBomb, tempMain));
             }
+            else {
+                int was = mainGameBoard.getBombMap()[row][col];
+                mainGameBoard.setBombMap(row,col,max(was, depth));
+                int tempBomb = mainGameBoard.getBombMap()[row][col];
+                int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
+                mainGameBoard.setBlockArray(row, col, max(0, tempMain - tempBomb));
+                //score update 가 두번됨 -> 이전 blockarray 와 현재 blockarray 값을 비교해서 하면 될 듯
+            }
+            int after = mainGameBoard.getBlockArray()[row][col].getHeight();
+            if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + before - after);
+            else Guard.setScore(Guard.getScore() + before - after);
         }    
     }
     else {
         for (int i = row - depth + 1; i < row + depth; i++) {
             for (int j = col - depth + 1; j < col + depth; j++) {
                 if (i < 0 || i >= getBoard().getBoardSize() || j < 0 || j >= getBoard().getBoardSize()) continue;
+                int before = mainGameBoard.getBlockArray()[i][j].getHeight();
                 if (mainGameBoard.getBombMap()[i][j] == 0) {
                     mainGameBoard.setBombMap(i, j, max(0,depth));
                     int tempBomb = mainGameBoard.getBombMap()[i][j];
                     int tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
                     mainGameBoard.setBlockArray(i, j, max(0,tempMain - tempBomb));
-                    if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
-                    else Guard.setScore(Guard.getScore() + tempMain - mainGameBoard.getBlockArray()[i][j].getHeight());
                 }
-                
+                else {
+                    int was = mainGameBoard.getBombMap()[i][j];
+                    mainGameBoard.setBombMap(i, j, max(was, depth));
+                    int tempBomb = mainGameBoard.getBombMap()[i][j];
+                    int tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
+                    mainGameBoard.setBlockArray(i, j, max(0, tempMain - tempBomb));
+                }
+                int after = mainGameBoard.getBlockArray()[i][j].getHeight();
+                if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + before - after);
+                else Guard.setScore(Guard.getScore() + before - after);
             }
         }
         bomb1(row - 2*(depth-1), col, depth - 1);
