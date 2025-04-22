@@ -301,10 +301,15 @@ void Game::bomb1(int row, int col, int depth) {
             }
             else {
                 int was = mainGameBoard.getBombMap()[row][col];
-                mainGameBoard.setBombMap(row,col,max(was, depth));
-                int tempBomb = mainGameBoard.getBombMap()[row][col];
-                int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
-                mainGameBoard.setBlockArray(row, col, max(0, tempMain - tempBomb));
+                if (was >= depth) {
+                    return;
+                }
+                else {
+                    mainGameBoard.setBombMap(row, col, depth);
+                    int tempBomb = mainGameBoard.getBombMap()[row][col];
+                    int tempMain = mainGameBoard.getBlockArray()[row][col].getHeight();
+                    mainGameBoard.setBlockArray(row, col, max(0, tempMain + was - tempBomb));
+                }
                 //score update 가 두번됨 -> 이전 blockarray 와 현재 blockarray 값을 비교해서 하면 될 듯
             }
             int after = mainGameBoard.getBlockArray()[row][col].getHeight();
@@ -325,10 +330,15 @@ void Game::bomb1(int row, int col, int depth) {
                 }
                 else {
                     int was = mainGameBoard.getBombMap()[i][j];
-                    mainGameBoard.setBombMap(i, j, max(was, depth));
-                    int tempBomb = mainGameBoard.getBombMap()[i][j];
-                    int tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
-                    mainGameBoard.setBlockArray(i, j, max(0, tempMain - tempBomb));
+                    if (was >= depth) {
+                        continue;
+                    }
+                    else {
+                        mainGameBoard.setBombMap(i, j, depth);
+                        int tempBomb = mainGameBoard.getBombMap()[i][j];
+                        int tempMain = mainGameBoard.getBlockArray()[i][j].getHeight();
+                        mainGameBoard.setBlockArray(i, j, max(0, tempMain + was - tempBomb));
+                    }
                 }
                 int after = mainGameBoard.getBlockArray()[i][j].getHeight();
                 if (turn % 2 == 0) Kihun.setScore(Kihun.getScore() + before - after);
